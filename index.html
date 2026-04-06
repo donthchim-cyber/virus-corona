@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera & Nhạc Nền</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f0f0; padding: 20px; }
+        video { border: 5px solid #333; border-radius: 10px; background: #000; max-width: 100%; }
+        .controls { margin-top: 20px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; background: #007bff; color: white; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h1>Hệ thống Camera & Micro</h1>
+    
+    <!-- Hiển thị luồng Camera -->
+    <video id="video" width="640" height="480" autoplay playsinline muted></video>
+
+    <div class="controls">
+        <p>Nhấn nút dưới đây để bắt đầu (Trình duyệt yêu cầu tương tác để phát nhạc)</p>
+        <button id="startBtn">Bật Camera & Nhạc</button>
+    </div>
+
+    <!-- Nhạc nền (Thay link mp3 của bạn vào đây) -->
+    <audio id="bgMusic" loop>
+        <source src="https://soundhelix.com" type="audio/mpeg">
+        Trình duyệt của bạn không hỗ trợ phát nhạc.
+    </audio>
+
+    <script>
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                // 1. Yêu cầu quyền Camera và Micro
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: true 
+                });
+                
+                // 2. Gắn luồng vào thẻ video
+                video.srcObject = stream;
+                // Lưu ý: Thường ta để muted cho video để tránh bị vọng tiếng hú (feedback) từ loa vào mic
+                video.muted = true; 
+
+                // 3. Phát nhạc nền
+                bgMusic.play();
+                
+                startBtn.innerText = "Đang chạy...";
+                startBtn.disabled = true;
+
+            } catch (err) {
+                console.error("Lỗi truy cập thiết bị: ", err);
+                alert("Bạn cần cho phép quyền truy cập Camera/Micro và sử dụng HTTPS!");
+            }
+        });
+    </script>
+
+</body>
+</html>
